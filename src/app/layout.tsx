@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Newsreader, Inter, JetBrains_Mono } from "next/font/google";
+import { Newsreader, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { DeviceProvider } from "@/components/DeviceProvider";
@@ -14,10 +14,10 @@ const newsreader = Newsreader({
   display: "swap",
 });
 
-const inter = Inter({
+const dmSans = DM_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -31,7 +31,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Dr. Meera Deshmukh, Ph.D. | HOD, Dept. of AI & Data Science",
   description:
-    "Faculty profile and research archive of Dr. Meera Deshmukh, Head of Department, Artificial Intelligence & Data Science. Research in Machine Learning, Computer Vision, and Edge AI.",
+    "Archival faculty dossier and optical research workbench of Dr. Meera Deshmukh, Head of Department, Artificial Intelligence & Data Science.",
 };
 
 export default function RootLayout({
@@ -43,7 +43,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${newsreader.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${newsreader.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
     >
       <body suppressHydrationWarning className="font-sans antialiased">
         <DeviceProvider>

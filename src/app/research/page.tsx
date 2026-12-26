@@ -1,31 +1,33 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  BookOpen,
-  Check,
-  Copy,
-  ExternalLink,
-  FileBadge,
-  Filter,
-  Search,
-  X,
-} from "lucide-react";
+import { Check, ChevronDown, Copy, ExternalLink, Search, X } from "lucide-react";
 import { PUBLICATIONS, type PublicationCategory } from "@/data/faculty";
 import { CitationChart } from "@/components/CitationChart";
-import { MaskedHeading } from "@/components/MaskedHeading";
 
 type FilterOption = "All" | PublicationCategory;
 
 const FILTER_OPTIONS: FilterOption[] = ["All", "Journal", "Conference", "Patent"];
 
-export default function ResearchPage() {
-  const [query, setQuery] = useState("");
+function ResearchContent() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
+
+  const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<FilterOption>("All");
   const [selectedYear, setSelectedYear] = useState<string>("All");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const qParam = searchParams.get("q");
+    if (qParam !== null) {
+      setQuery(qParam);
+    }
+  }, [searchParams]);
 
   const years = useMemo(() => {
     const unique = Array.from(new Set(PUBLICATIONS.map((p) => p.year))).sort((a, b) => b - a);
@@ -54,7 +56,12 @@ export default function ResearchPage() {
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
-  const handleCopyCitation = async (id: string, citation: string) => {
+  const handleCopyCitation = async (
+    e: React.MouseEvent,
+    id: string,
+    citation: string
+  ) => {
+    e.stopPropagation();
     try {
       await navigator.clipboard.writeText(citation);
       setCopiedId(id);
@@ -72,64 +79,57 @@ export default function ResearchPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[#151816]/20 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 inline-flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.16em] text-[var(--ink-muted)] uppercase">
-            <BookOpen className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-            Scholarly Archive
+          <div className="font-mono text-[10px] font-medium tracking-[0.16em] text-[#575B56] uppercase">
+            Dossier 02 · Indexed Works &amp; Patents
           </div>
-          <MaskedHeading
-            as="h1"
-            className="page-title font-serif font-medium tracking-tight text-[var(--ink)]"
-          >
+          <h1 className="mt-1 font-serif text-3xl font-medium tracking-tight text-[#151816] sm:text-4xl">
             Research &amp; Publications
-          </MaskedHeading>
-          <p className="mt-1.5 text-sm text-[var(--ink-body)]">
-            Peer-reviewed journals, flagship conferences, and granted patents in
-            Machine Learning, Computer Vision, and Edge AI.
-          </p>
+          </h1>
         </div>
-        <div className="stone-card inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-xs text-[var(--ink-muted)]">
-          Showing{" "}
-          <span className="font-semibold text-[var(--ink)]">
+        <div className="font-mono text-xs text-[#575B56] tabular-nums">
+          SHOWING{" "}
+          <strong className="font-semibold text-[#151816]">
             {filteredPublications.length}
-          </span>{" "}
-          of {PUBLICATIONS.length}
+          </strong>{" "}
+          / {PUBLICATIONS.length} RECORDS
         </div>
       </div>
 
-      {/* Chart */}
+      {/* Impact Analytics Chart */}
       <CitationChart />
 
-      {/* Controls Bar */}
-      <section className="stone-card rounded-xl border p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {/* Unified Archival Ledger Controls */}
+      <section className="border border-[#D8D3C8] bg-[#F5F2EB]/65">
+        <div className="flex flex-col divide-y divide-[#D8D3C8] md:flex-row md:divide-x md:divide-y-0">
+          {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#144538]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by title, journal, co-author, or DOI..."
+              placeholder="Filter ledger by title, venue, author, or DOI..."
               aria-label="Search publications"
-              className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] py-2.5 pr-9 pl-10 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+              className="w-full bg-transparent py-3 pr-9 pl-10 text-base text-[#151816] placeholder:text-[#575B56] focus:bg-[#FAF8F4] focus:outline-none sm:text-sm"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 p-1 text-[#575B56] hover:text-[#151816]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
+          {/* Year Select */}
+          <div className="flex items-center px-3 py-1 md:w-36">
             <label htmlFor="year-filter" className="sr-only">
               Filter by year
             </label>
@@ -137,18 +137,19 @@ export default function ResearchPage() {
               id="year-filter"
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3 py-2.5 font-mono text-base font-medium text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:w-auto sm:text-xs"
+              className="w-full bg-transparent py-2 font-mono text-base font-medium text-[#151816] focus:outline-none sm:text-xs"
             >
               {years.map((year) => (
                 <option key={year} value={year}>
-                  {year === "All" ? "All Years" : year}
+                  {year === "All" ? "ALL YEARS" : year}
                 </option>
               ))}
             </select>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border-card)] pt-4">
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap items-center border-t border-[#D8D3C8]">
           {FILTER_OPTIONS.map((opt) => {
             const active = category === opt;
             const count =
@@ -160,26 +161,13 @@ export default function ResearchPage() {
                 key={opt}
                 type="button"
                 onClick={() => setCategory(opt)}
-                className={`relative rounded-md px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.97] ${
+                className={`border-r border-[#D8D3C8] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] uppercase transition-colors ${
                   active
-                    ? "text-[var(--accent-ink)]"
-                    : "text-[var(--ink-body)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--ink)]"
+                    ? "bg-[#144538] text-[#FAF8F4]"
+                    : "text-[#575B56] hover:bg-[#EFECE3] hover:text-[#151816]"
                 }`}
               >
-                {active && (
-                  <motion.span
-                    layoutId="research-filter-pill"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    style={{ backgroundColor: "var(--accent)" }}
-                    className="absolute inset-0 rounded-md"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  {opt}
-                  <span className="font-mono text-[10px] opacity-75">
-                    {count}
-                  </span>
-                </span>
+                {opt} <span className="ml-1 opacity-75 tabular-nums">({count})</span>
               </button>
             );
           })}
@@ -188,169 +176,206 @@ export default function ResearchPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="ml-auto text-xs font-medium text-[var(--rust)] underline-offset-4 hover:underline"
+              className="ml-auto px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.1em] text-[#B45309] uppercase hover:underline"
             >
-              Reset filters
+              Reset
             </button>
           )}
         </div>
       </section>
 
-      {/* Publications List */}
-      <motion.div layout className="space-y-3.5">
-        <AnimatePresence mode="popLayout">
+      {/* Expandable Archival Ledger Table */}
+      <section className="border-t border-[#151816]/25">
+        {/* Desktop Ledger Column Headers */}
+        <div className="hidden grid-cols-[64px_138px_1fr_132px] gap-4 border-b border-[#D8D3C8] py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#575B56] uppercase md:grid">
+          <span>Year</span>
+          <span>Type &amp; Badge</span>
+          <span>Title &amp; Authors</span>
+          <span className="text-right">Action</span>
+        </div>
+
+        <div className="divide-y divide-[#D8D3C8] border-b border-[#D8D3C8]">
           {filteredPublications.length > 0 ? (
-            filteredPublications.map((pub, idx) => {
+            filteredPublications.map((pub) => {
               const isCopied = copiedId === pub.id;
               const isPatent = pub.category === "Patent";
+              const isOpen = expandedId === pub.id;
               return (
-                <motion.article
-                  key={pub.id}
-                  layout
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{
-                    duration: 0.3,
-                    delay: Math.min(idx * 0.03, 0.16),
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="stone-card stone-card-hover rounded-xl border p-5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
+                <div key={pub.id} className="transition-colors hover:bg-[#F5F2EB]/60">
+                  {/* Ledger Row Trigger */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedId(isOpen ? null : pub.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setExpandedId(isOpen ? null : pub.id);
+                      }
+                    }}
+                    className="grid cursor-pointer gap-3 py-4 md:grid-cols-[64px_138px_1fr_132px] md:items-start md:gap-4"
+                  >
+                    {/* Year */}
+                    <div className="flex items-center justify-between md:block">
+                      <span className="font-mono text-sm font-semibold text-[#151816] tabular-nums">
+                        {pub.year}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-[#575B56] transition-transform md:hidden ${
+                          isOpen ? "rotate-180 text-[#144538]" : ""
+                        }`}
+                      />
+                    </div>
+
+                    {/* Type & Badge */}
+                    <div className="flex flex-wrap items-center gap-1.5 md:flex-col md:items-start">
                       <span
-                        style={
+                        className={`border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase ${
                           isPatent
-                            ? { backgroundColor: "var(--rust-soft)", color: "var(--rust)" }
-                            : undefined
-                        }
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                          isPatent ? "" : "mono-tag"
+                            ? "border-[#B45309]/40 bg-[#F7ECDC] text-[#B45309]"
+                            : pub.category === "Journal"
+                              ? "border-[#144538]/35 bg-[#E6EFEA] text-[#144538]"
+                              : "border-[#4E6E63]/35 bg-[#ECEFEE] text-[#4E6E63]"
                         }`}
                       >
                         {pub.category}
                       </span>
-                      <span className="font-mono text-[11px] font-medium text-[var(--ink-muted)]">
-                        {pub.year}
-                      </span>
                       {pub.highlight && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-muted)]">
-                          <FileBadge className="h-3 w-3 text-[var(--rust)]" />
+                        <span className="font-mono text-[10px] text-[#575B56]">
                           {pub.highlight}
                         </span>
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleCopyCitation(pub.id, pub.citation)}
-                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors active:scale-[0.97] sm:min-h-0 ${
-                        isCopied
-                          ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
-                          : "border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-body)] hover:border-[var(--accent)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          Copy Citation
-                        </>
-                      )}
-                    </button>
+                    {/* Title & Authors */}
+                    <div className="min-w-0">
+                      <h2 className="font-serif text-[17px] leading-snug font-medium text-[#151816]">
+                        {pub.title}
+                      </h2>
+                      <p className="mt-1 text-xs text-[#575B56]">{pub.authors}</p>
+                      <p className="mt-0.5 text-xs italic text-[#575B56]/90">{pub.venue}</p>
+                    </div>
+
+                    {/* Copy Citation Action */}
+                    <div className="flex items-center justify-start gap-2 md:justify-end">
+                      <button
+                        type="button"
+                        onClick={(e) => handleCopyCitation(e, pub.id, pub.citation)}
+                        className={`inline-flex min-h-[38px] items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase transition-colors ${
+                          isCopied
+                            ? "border-[#144538] bg-[#144538] text-[#FAF8F4]"
+                            : "border-[#D8D3C8] bg-[#FAF8F4] text-[#151816] hover:border-[#144538]"
+                        }`}
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="h-3 w-3" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            Cite
+                          </>
+                        )}
+                      </button>
+                      <ChevronDown
+                        className={`hidden h-4 w-4 shrink-0 text-[#575B56] transition-transform md:block ${
+                          isOpen ? "rotate-180 text-[#144538]" : ""
+                        }`}
+                      />
+                    </div>
                   </div>
 
-                  <h2 className="mt-3 font-serif text-lg leading-snug font-medium text-[var(--ink)] sm:text-xl">
-                    {pub.title}
-                  </h2>
-
-                  <p className="mt-1.5 text-xs font-medium text-[var(--ink-body)]">
-                    {pub.authors}
-                  </p>
-
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-card)] pt-3">
-                    <span className="text-xs italic text-[var(--ink-muted)]">
-                      {pub.venue}
-                    </span>
-
-                    {pub.doi ? (
-                      <a
-                        href={`https://doi.org/${pub.doi}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[var(--accent-text)] hover:underline"
+                  {/* Expandable Archival Detail Drawer */}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22 }}
+                        className="overflow-hidden"
                       >
-                        DOI: {pub.doi}
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    ) : pub.patentNumber ? (
-                      <span
-                        style={{ color: "var(--rust)" }}
-                        className="font-mono text-[11px] font-semibold"
-                      >
-                        Patent: {pub.patentNumber}
-                      </span>
-                    ) : null}
-                  </div>
-                </motion.article>
+                        <div className="mb-4 border-l-2 border-[#144538] bg-[#F5F2EB] p-4 md:ml-[64px]">
+                          <div className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#575B56] uppercase">
+                            Bibliographic Record (APA)
+                          </div>
+                          <p className="mt-1.5 font-mono text-xs leading-relaxed text-[#151816]">
+                            {pub.citation}
+                          </p>
+                          <div className="mt-3 flex flex-wrap items-center gap-4">
+                            {pub.doi ? (
+                              <a
+                                href={`https://doi.org/${pub.doi}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#144538] hover:underline"
+                              >
+                                DOI: {pub.doi}
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            ) : pub.patentNumber ? (
+                              <span className="font-mono text-[11px] font-semibold text-[#B45309]">
+                                Registry No: {pub.patentNumber}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               );
             })
           ) : (
-            <motion.div
-              key="empty"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="stone-card rounded-xl border border-dashed p-10 text-center"
-            >
-              <p className="text-base font-medium text-[var(--ink)]">
-                No matching publications found
-              </p>
-              <p className="mt-1 text-sm text-[var(--ink-muted)]">
-                Try broadening your search terms or selecting a different year.
+            <div className="py-12 text-center">
+              <p className="font-serif text-xl text-[#151816]">
+                No ledger records matched your filter
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
-                style={{
-                  backgroundColor: "var(--accent)",
-                  color: "var(--accent-ink)",
-                }}
-                className="mt-4 rounded-lg px-4 py-2 text-xs font-medium hover:opacity-90"
+                className="mt-4 bg-[#144538] px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#FAF8F4] uppercase"
               >
                 Clear All Filters
               </button>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
-      </motion.div>
+        </div>
+      </section>
 
       {/* Toast Feedback */}
       <AnimatePresence>
         {toastMessage && (
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 14 }}
+            exit={{ opacity: 0, y: 12 }}
             role="status"
             aria-live="polite"
-            style={{
-              backgroundColor: "var(--accent)",
-              color: "var(--accent-ink)",
-            }}
-            className="fixed right-4 bottom-24 z-50 flex items-center gap-2 rounded-lg px-4 py-3 text-xs font-medium shadow-lg lg:right-8 lg:bottom-8"
+            className="fixed right-5 bottom-6 z-50 flex items-center gap-2 border border-[#144538] bg-[#144538] px-4 py-3 font-mono text-[11px] font-semibold text-[#FAF8F4] shadow-lg"
           >
-            <Check className="h-4 w-4" />
+            <Check className="h-3.5 w-3.5" />
             {toastMessage}
           </motion.div>
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function ResearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-12 font-mono text-xs text-[#575B56] uppercase">
+          Loading research ledger...
+        </div>
+      }
+    >
+      <ResearchContent />
+    </Suspense>
   );
 }

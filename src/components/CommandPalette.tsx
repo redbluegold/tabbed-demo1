@@ -3,32 +3,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  ArrowRight,
-  BookOpen,
-  CornerDownLeft,
-  GraduationCap,
-  LayoutGrid,
-  Mail,
-  Search,
-  X,
-} from "lucide-react";
+import { ArrowRight, CornerDownLeft, Search, X } from "lucide-react";
 import { COURSES, PUBLICATIONS } from "@/data/faculty";
 
 interface CommandItem {
   id: string;
   title: string;
   subtitle: string;
-  group: "Navigation" | "Publications" | "Courses";
+  group: "Dossier Tabs" | "Publications" | "Courses";
   href: string;
   badge?: string;
 }
 
 const NAV_COMMANDS: CommandItem[] = [
-  { id: "nav-home", title: "Overview", subtitle: "Faculty profile, metrics, grant spotlight & lineage", group: "Navigation", href: "/" },
-  { id: "nav-research", title: "Research & Publications", subtitle: "Journals, conferences, and granted patents", group: "Navigation", href: "/research" },
-  { id: "nav-academics", title: "Academics & Mentorship", subtitle: "Courses taught, syllabi & student capstones", group: "Navigation", href: "/academics" },
-  { id: "nav-contact", title: "Lab & Contact", subtitle: "Cabin location, lab hours & inquiry form", group: "Navigation", href: "/contact" },
+  { id: "nav-home", title: "01 Overview", subtitle: "Faculty dossier, viewfinder portrait, metrics & lineage", group: "Dossier Tabs", href: "/" },
+  { id: "nav-research", title: "02 Research & Publications", subtitle: "Impact chart, searchable archival ledger & citations", group: "Dossier Tabs", href: "/research" },
+  { id: "nav-academics", title: "03 Academics & Mentorship", subtitle: "Courses taught, syllabi & student capstones", group: "Dossier Tabs", href: "/academics" },
+  { id: "nav-contact", title: "04 Lab & Contact", subtitle: "Cabin location, AAVL specs, hours & inquiry form", group: "Dossier Tabs", href: "/contact" },
 ];
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -43,7 +34,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       title: p.title,
       subtitle: `${p.venue} · ${p.year}`,
       group: "Publications",
-      href: "/research",
+      href: `/research?q=${encodeURIComponent(p.title.split(" ").slice(0, 3).join(" "))}`,
       badge: p.category,
     }));
 
@@ -111,16 +102,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, filtered, activeIndex, router, onClose]);
 
-  const getIcon = (item: CommandItem) => {
-    if (item.group === "Navigation") {
-      if (item.href === "/") return LayoutGrid;
-      if (item.href === "/research") return BookOpen;
-      if (item.href === "/academics") return GraduationCap;
-      return Mail;
-    }
-    return item.group === "Publications" ? BookOpen : GraduationCap;
-  };
-
   return (
     <AnimatePresence>
       {open && (
@@ -128,122 +109,118 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]"
           role="dialog"
           aria-modal="true"
-          aria-label="Command palette search"
+          aria-label="Archival index search"
         >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#171715]/45 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#151816]/45 backdrop-blur-xs"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: -10 }}
+            initial={{ opacity: 0, scale: 0.98, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            exit={{ opacity: 0, scale: 0.98, y: -6 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="stone-card relative z-10 w-full max-w-xl overflow-hidden rounded-xl border"
+            className="relative z-10 w-full max-w-xl overflow-hidden rounded-sm border border-[#151816]/30 bg-[#FAF8F4] shadow-2xl"
           >
-            <div className="flex items-center gap-3 border-b border-[var(--border-card)] px-4 py-3">
-              <Search className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
+            <div className="flex items-center gap-3 border-b border-[#D8D3C8] px-4 py-3">
+              <Search className="h-4 w-4 shrink-0 text-[#144538]" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to a page, research paper, patent, or course..."
-                className="w-full bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+                placeholder="Search dossier tabs, publications, patents, or courses..."
+                className="w-full bg-transparent text-sm text-[#151816] placeholder:text-[#575B56] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close search"
-                className="rounded border border-[var(--border-card)] p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                className="rounded-none border border-[#D8D3C8] bg-[#F5F2EB] p-1 text-[#575B56] hover:text-[#151816]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            <div className="max-h-[55vh] overflow-y-auto p-2">
+            <div className="max-h-[55vh] overflow-y-auto divide-y divide-[#D8D3C8]/70">
               {filtered.length > 0 ? (
-                <div className="space-y-0.5">
-                  {filtered.map((item, idx) => {
-                    const Icon = getIcon(item);
-                    const isSelected = idx === activeIndex;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onClick={() => {
-                          router.push(item.href);
-                          onClose();
-                        }}
-                        className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-                          isSelected ? "bg-[var(--bg-card-subtle)]" : ""
-                        }`}
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--border-tag)] bg-[var(--bg-tag)] text-[var(--ink-body)]">
-                            <Icon className="h-4 w-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-medium text-[var(--ink)]">
-                              {item.title}
-                            </div>
-                            <div className="truncate text-xs text-[var(--ink-muted)]">
-                              {item.subtitle}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
+                filtered.map((item, idx) => {
+                  const isSelected = idx === activeIndex;
+                  const isPatent = item.badge === "Patent";
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => {
+                        router.push(item.href);
+                        onClose();
+                      }}
+                      className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
+                        isSelected ? "bg-[#EFECE3]" : "hover:bg-[#F5F2EB]"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[9px] tracking-[0.12em] text-[#575B56] uppercase">
+                            {item.group}
+                          </span>
                           {item.badge && (
                             <span
-                              className={`hidden rounded px-1.5 py-0.5 font-mono text-[10px] font-medium sm:inline-flex ${
-                                item.badge === "Patent"
-                                  ? "bg-[var(--rust-soft)] text-[var(--rust)]"
-                                  : "mono-tag"
+                              className={`border px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase ${
+                                isPatent
+                                  ? "border-[#B45309]/40 bg-[#F7ECDC] text-[#B45309]"
+                                  : "border-[#D8D3C8] bg-[#F5F2EB] text-[#144538]"
                               }`}
                             >
                               {item.badge}
                             </span>
                           )}
-                          <ArrowRight
-                            className={`h-3.5 w-3.5 transition-opacity ${
-                              isSelected ? "text-[var(--rust)] opacity-100" : "opacity-0"
-                            }`}
-                          />
                         </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                        <div className="mt-0.5 truncate text-sm font-medium text-[#151816]">
+                          {item.title}
+                        </div>
+                        <div className="truncate font-mono text-[11px] text-[#575B56]">
+                          {item.subtitle}
+                        </div>
+                      </div>
+                      <ArrowRight
+                        className={`h-3.5 w-3.5 shrink-0 transition-opacity ${
+                          isSelected ? "text-[#144538] opacity-100" : "opacity-0"
+                        }`}
+                      />
+                    </button>
+                  );
+                })
               ) : (
                 <div className="px-4 py-10 text-center">
-                  <p className="text-sm font-medium text-[var(--ink)]">
-                    No results for &ldquo;{query}&rdquo;
+                  <p className="font-serif text-lg text-[#151816]">
+                    No entries matched &ldquo;{query}&rdquo;
                   </p>
-                  <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                  <p className="mt-1 text-xs text-[#575B56]">
                     Try searching &ldquo;Vision&rdquo;, &ldquo;Patent&rdquo;, or &ldquo;Machine Learning&rdquo;.
                   </p>
                 </div>
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-4 py-2 text-[11px] text-[var(--ink-muted)]">
+            <div className="flex items-center justify-between border-t border-[#D8D3C8] bg-[#F5F2EB] px-4 py-2 font-mono text-[10px] tracking-[0.08em] text-[#575B56] uppercase">
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1">
-                  <kbd className="rounded border border-[var(--border-tag)] bg-[var(--bg-tag)] px-1.5 py-0.5 font-mono text-[10px]">↑↓</kbd>
-                  Navigate
+                  <kbd className="border border-[#D8D3C8] bg-[#FAF8F4] px-1.5 py-0.5">↑↓</kbd>
+                  Move
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <kbd className="rounded border border-[var(--border-tag)] bg-[var(--bg-tag)] px-1.5 py-0.5 font-mono text-[10px]">
+                  <kbd className="border border-[#D8D3C8] bg-[#FAF8F4] px-1.5 py-0.5">
                     <CornerDownLeft className="inline h-2.5 w-2.5" />
                   </kbd>
-                  Jump
+                  Open
                 </span>
               </div>
-              <span className="font-mono text-[10px]">ESC to close</span>
+              <span>ESC</span>
             </div>
           </motion.div>
         </div>

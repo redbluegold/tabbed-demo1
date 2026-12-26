@@ -13,8 +13,8 @@ export function ReadingProgress() {
   return (
     <motion.div
       aria-hidden="true"
-      style={{ scaleX, backgroundColor: "var(--rust)" }}
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left"
+      style={{ scaleX }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-[#144538]"
     />
   );
 }

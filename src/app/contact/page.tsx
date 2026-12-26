@@ -2,20 +2,8 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  Check,
-  CheckCircle2,
-  Clock,
-  Copy,
-  FlaskConical,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-} from "lucide-react";
+import { Check, CheckCircle2, Copy, Send } from "lucide-react";
 import { FACULTY_PROFILE } from "@/data/faculty";
-import { MaskedHeading } from "@/components/MaskedHeading";
-import { MagneticButton } from "@/components/MagneticButton";
 
 type InquiryRole = "Student" | "Researcher" | "Industry";
 
@@ -52,177 +40,120 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <div className="mb-2 inline-flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.16em] text-[var(--ink-muted)] uppercase">
-          <Mail className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-          Office &amp; Laboratory
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="border-b border-[#151816]/20 pb-5">
+        <div className="font-mono text-[10px] font-medium tracking-[0.16em] text-[#575B56] uppercase">
+          Dossier 04 · Office &amp; Laboratory
         </div>
-        <MaskedHeading
-          as="h1"
-          className="page-title font-serif font-medium tracking-tight text-[var(--ink)]"
-        >
+        <h1 className="mt-1 font-serif text-3xl font-medium tracking-tight text-[#151816] sm:text-4xl">
           Department Lab &amp; Contact
-        </MaskedHeading>
-        <p className="mt-1.5 text-sm text-[var(--ink-body)]">
-          Connect for undergraduate/postgraduate mentorship, doctoral research
-          collaborations, sponsored lab projects, or academic speaking
-          invitations.
-        </p>
+        </h1>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="space-y-4 lg:col-span-2">
-          <motion.section
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="stone-card stone-card-hover rounded-xl border p-5"
-          >
-            <div className="mb-4 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-tag)] bg-[var(--bg-tag)] text-[var(--accent-text)]">
-                <MapPin className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="font-serif text-lg font-medium text-[var(--ink)]">
-                  HOD Cabin Location
-                </h2>
-                <p className="font-mono text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-                  Department Office
-                </p>
-              </div>
+      {/* 2-Column Architectural Split */}
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-0 lg:divide-x lg:divide-[#D8D3C8]">
+        {/* Left Ledger Column */}
+        <div className="divide-y divide-[#D8D3C8] lg:pr-10">
+          <div className="pb-6">
+            <div className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#144538] uppercase">
+              01 · HOD Cabin Location
             </div>
-            <p className="text-sm font-medium text-[var(--ink)]">
+            <p className="mt-2 font-serif text-xl text-[#151816]">
               {FACULTY_PROFILE.cabin}
             </p>
-            <p className="mt-1 text-xs text-[var(--ink-muted)]">
+            <p className="mt-1 text-xs text-[#575B56]">
               {FACULTY_PROFILE.institution}
             </p>
 
-            <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border border-[#D8D3C8] bg-[#F5F2EB] px-3.5 py-2.5">
               <div className="min-w-0">
-                <div className="font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
+                <div className="font-mono text-[9px] tracking-[0.14em] text-[#575B56] uppercase">
                   Official Email
                 </div>
-                <div className="truncate font-mono text-xs font-medium text-[var(--ink)]">
+                <div className="truncate font-mono text-xs font-medium text-[#151816]">
                   {FACULTY_PROFILE.email}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors active:scale-[0.97] ${
+                className={`inline-flex min-h-[36px] items-center gap-1.5 border px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase transition-colors ${
                   copiedEmail
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
-                    : "border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-body)] hover:border-[var(--accent)] hover:text-[var(--ink)]"
+                    ? "border-[#144538] bg-[#144538] text-[#FAF8F4]"
+                    : "border-[#D8D3C8] bg-[#FAF8F4] text-[#151816] hover:border-[#144538]"
                 }`}
               >
                 {copiedEmail ? (
                   <>
-                    <Check className="h-3.5 w-3.5" />
+                    <Check className="h-3 w-3" />
                     Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-3 w-3" />
                     Copy
                   </>
                 )}
               </button>
             </div>
+            <p className="mt-2.5 font-mono text-xs text-[#575B56] tabular-nums">
+              TEL: {FACULTY_PROFILE.phone}
+            </p>
+          </div>
 
-            <div className="mt-3 flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-              <Phone className="h-3.5 w-3.5" />
-              <span className="font-mono">{FACULTY_PROFILE.phone}</span>
+          <div className="py-6">
+            <div className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#144538] uppercase">
+              02 · Primary Research Lab
             </div>
-          </motion.section>
-
-          <motion.section
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.4, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-            className="stone-card stone-card-hover rounded-xl border p-5"
-          >
-            <div className="mb-3 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-tag)] bg-[var(--bg-tag)] text-[var(--accent-text)]">
-                <FlaskConical className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="font-serif text-lg font-medium text-[var(--ink)]">
-                  {FACULTY_PROFILE.labName}
-                </h2>
-                <p className="font-mono text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-                  Primary Research Lab
-                </p>
-              </div>
-            </div>
-            <p className="text-xs leading-relaxed text-[var(--ink-body)]">
+            <h2 className="mt-2 font-serif text-xl text-[#151816]">
+              {FACULTY_PROFILE.labName}
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#575B56]">
               Equipped with GPU workstations, Jetson Orin edge testbeds,
               industrial camera rigs, and TinyML power-profiling benches for
               applied vision and embedded intelligence research.
             </p>
-            <div className="mt-3 rounded-md border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-3 py-2 font-mono text-[11px] font-medium text-[var(--ink)]">
-              {FACULTY_PROFILE.labLocation}
+            <div className="mt-3 font-mono text-[11px] font-medium text-[#144538]">
+              LOC // {FACULTY_PROFILE.labLocation}
             </div>
-          </motion.section>
+          </div>
 
-          <motion.section
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="stone-card stone-card-hover rounded-xl border p-5"
-          >
-            <div className="mb-3 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-tag)] bg-[var(--bg-tag)] text-[var(--rust)]">
-                <Clock className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="font-serif text-lg font-medium text-[var(--ink)]">
-                  Consultation Hours
-                </h2>
-                <p className="font-mono text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-                  In-Person Office Hours
-                </p>
-              </div>
+          <div className="pt-6">
+            <div className="mb-3 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#B45309] uppercase">
+              03 · Consultation Hours
             </div>
-            <div className="space-y-2.5">
+            <div className="divide-y divide-[#D8D3C8] border-y border-[#D8D3C8]">
               {FACULTY_PROFILE.consultationHours.map((slot) => (
                 <div
                   key={slot.day}
-                  className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3"
+                  className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-xs font-semibold text-[var(--ink)]">
+                  <div>
+                    <div className="text-sm font-medium text-[#151816]">
                       {slot.day}
-                    </span>
-                    <span className="font-mono text-[11px] font-medium text-[var(--rust)]">
-                      {slot.time}
-                    </span>
+                    </div>
+                    <div className="text-xs text-[#575B56]">{slot.note}</div>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
-                    {slot.note}
-                  </div>
+                  <span className="font-mono text-xs font-semibold text-[#144538] tabular-nums">
+                    {slot.time}
+                  </span>
                 </div>
               ))}
             </div>
-          </motion.section>
+          </div>
         </div>
 
-        <motion.section
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="stone-card rounded-xl border p-6 sm:p-8 lg:col-span-3"
-        >
+        {/* Right Inquiry Form Column */}
+        <div className="lg:pl-10">
           <div className="mb-6">
-            <h2 className="font-serif text-2xl font-medium text-[var(--ink)]">
+            <div className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#575B56] uppercase">
+              Dispatch · Correspondence
+            </div>
+            <h2 className="mt-1 font-serif text-2xl font-medium text-[#151816]">
               Student / Research Inquiry
             </h2>
-            <p className="mt-1 text-sm text-[var(--ink-body)]">
+            <p className="mt-1 text-sm text-[#575B56]">
               Send a concise note regarding capstone guidance, lab openings,
               joint grants, or industry collaboration.
             </p>
@@ -232,50 +163,37 @@ export default function ContactPage() {
             {submitted ? (
               <motion.div
                 key="confirmation"
-                initial={{ opacity: 0, scale: 0.97, y: 6 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.24 }}
-                className="flex flex-col items-center justify-center rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-6 py-12 text-center"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="border-l-2 border-[#144538] bg-[#F5F2EB] p-8"
               >
-                <div
-                  style={{
-                    backgroundColor: "var(--accent)",
-                    color: "var(--accent-ink)",
-                  }}
-                  className="flex h-12 w-12 items-center justify-center rounded-full"
-                >
-                  <CheckCircle2 className="h-6 w-6" />
+                <div className="flex items-center gap-2.5 text-[#144538]">
+                  <CheckCircle2 className="h-5 w-5" />
+                  <span className="font-mono text-xs font-semibold tracking-[0.12em] uppercase">
+                    Inquiry Logged
+                  </span>
                 </div>
-                <h3 className="mt-4 font-serif text-2xl font-medium text-[var(--ink)]">
-                  Inquiry Received
+                <h3 className="mt-3 font-serif text-2xl font-medium text-[#151816]">
+                  Thank you, {name}.
                 </h3>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--ink-body)]">
-                  Thank you,{" "}
-                  <span className="font-semibold text-[var(--ink)]">{name}</span>.
-                  Your{" "}
-                  <span className="font-medium text-[var(--accent-text)]">
-                    {role}
-                  </span>{" "}
-                  inquiry has been logged for review by Dr. Deshmukh&apos;s
-                  office. Expect a response within 2 academic working days.
+                <p className="mt-2 text-sm leading-relaxed text-[#575B56]">
+                  Your <strong className="text-[#151816]">{role}</strong> inquiry
+                  has been recorded for review by Dr. Deshmukh&apos;s office.
+                  Expect a response within 2 academic working days.
                 </p>
-                <div
-                  style={{
-                    backgroundColor: "var(--rust-soft)",
-                    color: "var(--rust)",
-                  }}
-                  className="mt-4 rounded-md px-3 py-1.5 font-mono text-[11px] font-semibold"
-                >
-                  Ref: AAVL-{role.slice(0, 3).toUpperCase()}-2026
+                <div className="mt-4 inline-block border border-[#B45309]/40 bg-[#F7ECDC] px-3 py-1 font-mono text-[11px] font-semibold text-[#B45309]">
+                  REF: AAVL-{role.slice(0, 3).toUpperCase()}-2026
                 </div>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="mt-6 rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] px-4 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
-                >
-                  Send Another Inquiry
-                </button>
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="border border-[#151816] px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#151816] uppercase hover:bg-[#151816] hover:text-[#FAF8F4]"
+                  >
+                    Send Another Note
+                  </button>
+                </div>
               </motion.div>
             ) : (
               <motion.form
@@ -286,13 +204,13 @@ export default function ContactPage() {
                 onSubmit={handleSubmit}
                 className="space-y-5"
               >
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="inquiry-name"
-                      className="mb-1.5 block text-xs font-medium text-[var(--ink)]"
+                      className="mb-1.5 block font-mono text-[10px] font-semibold tracking-[0.12em] text-[#575B56] uppercase"
                     >
-                      Full Name <span className="text-[var(--rust)]">*</span>
+                      Full Name *
                     </label>
                     <input
                       id="inquiry-name"
@@ -301,21 +219,21 @@ export default function ContactPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g., Aarav Kulkarni"
-                      className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+                      className="w-full rounded-none border border-[#D8D3C8] bg-[#F5F2EB] px-3.5 py-2.5 text-base text-[#151816] placeholder:text-[#575B56]/70 focus:border-[#144538] focus:bg-[#FAF8F4] focus:outline-none sm:text-sm"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="inquiry-role"
-                      className="mb-1.5 block text-xs font-medium text-[var(--ink)]"
+                      className="mb-1.5 block font-mono text-[10px] font-semibold tracking-[0.12em] text-[#575B56] uppercase"
                     >
-                      Role <span className="text-[var(--rust)]">*</span>
+                      Role *
                     </label>
                     <select
                       id="inquiry-role"
                       value={role}
                       onChange={(e) => setRole(e.target.value as InquiryRole)}
-                      className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-base text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+                      className="w-full rounded-none border border-[#D8D3C8] bg-[#F5F2EB] px-3.5 py-2.5 text-base text-[#151816] focus:border-[#144538] focus:bg-[#FAF8F4] focus:outline-none sm:text-sm"
                     >
                       <option value="Student">Student</option>
                       <option value="Researcher">Researcher</option>
@@ -327,7 +245,7 @@ export default function ContactPage() {
                 <div>
                   <label
                     htmlFor="inquiry-email"
-                    className="mb-1.5 block text-xs font-medium text-[var(--ink)]"
+                    className="mb-1.5 block font-mono text-[10px] font-semibold tracking-[0.12em] text-[#575B56] uppercase"
                   >
                     Email Address
                   </label>
@@ -337,16 +255,16 @@ export default function ContactPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@institution.edu"
-                    className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full rounded-none border border-[#D8D3C8] bg-[#F5F2EB] px-3.5 py-2.5 text-base text-[#151816] placeholder:text-[#575B56]/70 focus:border-[#144538] focus:bg-[#FAF8F4] focus:outline-none sm:text-sm"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="inquiry-message"
-                    className="mb-1.5 block text-xs font-medium text-[var(--ink)]"
+                    className="mb-1.5 block font-mono text-[10px] font-semibold tracking-[0.12em] text-[#575B56] uppercase"
                   >
-                    Message <span className="text-[var(--rust)]">*</span>
+                    Message *
                   </label>
                   <textarea
                     id="inquiry-message"
@@ -354,33 +272,27 @@ export default function ContactPage() {
                     required
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share a brief summary of your academic question, project idea, or collaboration proposal..."
-                    className="w-full resize-y rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+                    placeholder="Brief summary of your question, project idea, or collaboration proposal..."
+                    className="w-full resize-y rounded-none border border-[#D8D3C8] bg-[#F5F2EB] px-3.5 py-2.5 text-base text-[#151816] placeholder:text-[#575B56]/70 focus:border-[#144538] focus:bg-[#FAF8F4] focus:outline-none sm:text-sm"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-card)] pt-4">
-                  <span className="text-[11px] text-[var(--ink-muted)]">
-                    Typical response time: 2 working days
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D8D3C8] pt-4">
+                  <span className="font-mono text-[10px] tracking-[0.08em] text-[#575B56] uppercase">
+                    Response time: ~2 working days
                   </span>
-                  <MagneticButton className="w-full sm:w-auto">
-                    <button
-                      type="submit"
-                      style={{
-                        backgroundColor: "var(--accent)",
-                        color: "var(--accent-ink)",
-                      }}
-                      className="tap-target inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 active:scale-[0.98] sm:w-auto"
-                    >
-                      <Send className="h-4 w-4" />
-                      Submit Inquiry
-                    </button>
-                  </MagneticButton>
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-none bg-[#144538] px-6 py-2.5 font-mono text-xs font-semibold tracking-[0.08em] text-[#FAF8F4] uppercase transition-colors hover:bg-[#0E342A] sm:w-auto"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    Submit Inquiry
+                  </button>
                 </div>
               </motion.form>
             )}
           </AnimatePresence>
-        </motion.section>
+        </div>
       </div>
     </div>
   );

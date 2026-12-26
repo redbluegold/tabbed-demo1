@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { BarChart3, TrendingUp } from "lucide-react";
 import { ANNUAL_RESEARCH_OUTPUT } from "@/data/faculty";
 
 type ChartMode = "combined" | "citations" | "papers";
@@ -26,9 +25,9 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
     []
   );
 
-  const width = 680;
+  const width = 700;
   const height = compact ? 225 : 265;
-  const padLeft = 40;
+  const padLeft = 38;
   const padRight = 40;
   const padTop = 24;
   const padBottom = 32;
@@ -39,7 +38,7 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
   const maxCitations = 800;
 
   const slotW = innerW / ANNUAL_RESEARCH_OUTPUT.length;
-  const barW = Math.min(32, slotW * 0.44);
+  const barW = Math.min(34, slotW * 0.44);
 
   const points = ANNUAL_RESEARCH_OUTPUT.map((d, i) => {
     const cx = padLeft + slotW * i + slotW / 2;
@@ -51,68 +50,53 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
     .map((p, i) => `${i === 0 ? "M" : "L"} ${p.cx.toFixed(1)} ${p.cy.toFixed(1)}`)
     .join(" ");
 
-  const areaPath = `${linePath} L ${points[points.length - 1].cx.toFixed(1)} ${(
-    padTop + innerH
-  ).toFixed(1)} L ${points[0].cx.toFixed(1)} ${(padTop + innerH).toFixed(1)} Z`;
-
   const activeData = hoveredIdx !== null ? ANNUAL_RESEARCH_OUTPUT[hoveredIdx] : null;
   const activePoint = hoveredIdx !== null ? points[hoveredIdx] : null;
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="stone-card rounded-xl border p-5 sm:p-6"
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <section className="border border-[#D8D3C8] bg-[#F5F2EB]/65 p-5 sm:p-6">
+      <div className="flex flex-col gap-4 border-b border-[#D8D3C8] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--ink-muted)] uppercase">
-            <BarChart3 className="h-3 w-3 text-[var(--chart-journal)]" />
-            Impact Analytics · 2020–2026
+          <div className="font-mono text-[10px] font-medium tracking-[0.16em] text-[#575B56] uppercase">
+            Fig. 01 · Impact Telemetry (2020–2026)
           </div>
-          <h2 className="mt-1.5 font-serif text-xl font-semibold text-[var(--ink)] sm:text-2xl">
+          <h2 className="mt-1 font-serif text-xl font-medium text-[#151816] sm:text-2xl">
             Research Output &amp; Citations
           </h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-body)]">
-            <span className="inline-flex items-center gap-1.5">
-              <TrendingUp className="h-3.5 w-3.5 text-[var(--chart-cite)]" />
-              <span className="font-mono font-semibold text-[var(--ink)]">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[11px] text-[#575B56] tabular-nums">
+            <span>
+              <strong className="font-semibold text-[#151816]">
                 {totalCitations.toLocaleString()}
-              </span>{" "}
-              total citations
+              </strong>{" "}
+              TOTAL CITATIONS
             </span>
             <span>
-              <span className="font-mono font-semibold text-[var(--ink)]">
+              <strong className="font-semibold text-[#151816]">
                 {totalPapers}
-              </span>{" "}
-              papers &amp; patents
+              </strong>{" "}
+              INDEXED WORKS
             </span>
           </div>
         </div>
 
-        <div className="inline-flex self-start rounded-lg border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1">
-          {CHART_MODES.map((item) => {
+        {/* Sharp Ledger Mode Switcher */}
+        <div className="inline-flex self-start border border-[#D8D3C8] bg-[#FAF8F4]">
+          {CHART_MODES.map((item, idx) => {
             const active = mode === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setMode(item.id)}
-                className={`relative rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                  active ? "text-[var(--accent-ink)]" : "text-[var(--ink-body)] hover:text-[var(--ink)]"
+                className={`px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase transition-colors ${
+                  idx > 0 ? "border-l border-[#D8D3C8]" : ""
+                } ${
+                  active
+                    ? "bg-[#144538] text-[#FAF8F4]"
+                    : "text-[#575B56] hover:bg-[#EFECE3] hover:text-[#151816]"
                 }`}
               >
-                {active && (
-                  <motion.span
-                    layoutId={`chart-mode-${compact ? "home" : "research"}`}
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    style={{ backgroundColor: "var(--accent)" }}
-                    className="absolute inset-0 rounded-md"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
+                {item.label}
               </button>
             );
           })}
@@ -126,13 +110,7 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
           role="img"
           aria-label="Research publications and citations chart from 2020 to 2026"
         >
-          <defs>
-            <linearGradient id="skyAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--chart-cite)" stopOpacity="0.20" />
-              <stop offset="100%" stopColor="var(--chart-cite)" stopOpacity="0.01" />
-            </linearGradient>
-          </defs>
-
+          {/* Dashed hairline gridlines in #D8D3C8 */}
           {[0, 0.25, 0.5, 0.75, 1].map((t) => {
             const y = padTop + innerH - t * innerH;
             return (
@@ -142,7 +120,7 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
                   x2={width - padRight}
                   y1={y}
                   y2={y}
-                  stroke="var(--border-card)"
+                  stroke="#D8D3C8"
                   strokeDasharray={t === 0 ? undefined : "3 4"}
                   strokeWidth={1}
                 />
@@ -151,8 +129,7 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
                     x={padLeft - 8}
                     y={y + 3.5}
                     textAnchor="end"
-                    style={{ fill: "var(--ink-muted)" }}
-                    className="font-mono text-[10px]"
+                    className="fill-[#575B56] font-mono text-[10px] tabular-nums"
                   >
                     {Math.round(t * maxPapers)}
                   </text>
@@ -162,8 +139,7 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
                     x={width - padRight + 8}
                     y={y + 3.5}
                     textAnchor="start"
-                    style={{ fill: "var(--chart-cite)" }}
-                    className="font-mono text-[10px]"
+                    className="fill-[#151816] font-mono text-[10px] tabular-nums"
                   >
                     {Math.round(t * maxCitations)}
                   </text>
@@ -178,13 +154,12 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
               y={padTop}
               width={slotW - 8}
               height={innerH}
-              rx={6}
-              fill="var(--bg-card-subtle)"
+              fill="#EFECE3"
               opacity={0.9}
             />
           )}
 
-          {/* Stacked Academic Bars: Journals (Deep Teal), Conferences (Cool Slate), Patents (Warm Gold) */}
+          {/* Stacked Dossier Bars: Journals #144538, Conferences #4E6E63, Patents #B45309 */}
           {mode !== "citations" &&
             ANNUAL_RESEARCH_OUTPUT.map((d, i) => {
               const cx = padLeft + slotW * i + slotW / 2;
@@ -203,58 +178,46 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
                 <g
                   key={d.year}
                   className="transition-opacity duration-200"
-                  style={{ opacity: isDim ? 0.35 : 1 }}
+                  style={{ opacity: isDim ? 0.32 : 1 }}
                 >
                   <motion.rect
                     x={x}
                     width={barW}
-                    rx={2}
-                    fill="var(--chart-journal)"
+                    fill="#144538"
                     initial={{ y: baseBottom, height: 0 }}
-                    animate={{ y: jY, height: Math.max(jH - 1.5, 0) }}
-                    transition={{ duration: 0.55, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                    animate={{ y: jY, height: Math.max(jH - 1, 0) }}
+                    transition={{ duration: 0.5, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
                   />
                   <motion.rect
                     x={x}
                     width={barW}
-                    rx={2}
-                    fill="var(--chart-conf)"
+                    fill="#4E6E63"
                     initial={{ y: baseBottom, height: 0 }}
-                    animate={{ y: cY, height: Math.max(cH - 1.5, 0) }}
-                    transition={{ duration: 0.55, delay: 0.07 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                    animate={{ y: cY, height: Math.max(cH - 1, 0) }}
+                    transition={{ duration: 0.5, delay: 0.06 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
                   />
                   {d.patents > 0 && (
                     <motion.rect
                       x={x}
                       width={barW}
-                      rx={2}
-                      fill="var(--chart-patent)"
+                      fill="#B45309"
                       initial={{ y: baseBottom, height: 0 }}
-                      animate={{ y: pY, height: Math.max(pH - 1.5, 0) }}
-                      transition={{ duration: 0.55, delay: 0.12 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                      animate={{ y: pY, height: Math.max(pH - 1, 0) }}
+                      transition={{ duration: 0.5, delay: 0.1 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
                     />
                   )}
                 </g>
               );
             })}
 
-          {/* Citations Trend Line & Soft Blue Area Fill */}
+          {/* Crisp Charcoal Citations Line (#151816) with warm paper hollow nodes */}
           {mode !== "papers" && (
             <g>
               <motion.path
-                d={areaPath}
-                fill="url(#skyAreaGrad)"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: mode === "citations" ? 1 : 0.72 }}
-                transition={{ duration: 0.6 }}
-              />
-              <motion.path
                 d={linePath}
                 fill="none"
-                stroke="var(--chart-cite)"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                stroke="#151816"
+                strokeWidth={1.75}
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
                 transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
@@ -264,10 +227,10 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
                   key={p.data.year}
                   cx={p.cx}
                   cy={p.cy}
-                  r={hoveredIdx === i ? 5 : 3}
-                  fill="var(--bg-card)"
-                  stroke="var(--chart-cite)"
-                  strokeWidth={2}
+                  r={hoveredIdx === i ? 5 : 3.5}
+                  fill="#FAF8F4"
+                  stroke="#151816"
+                  strokeWidth={hoveredIdx === i ? 2.25 : 1.75}
                 />
               ))}
             </g>
@@ -279,10 +242,11 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
               x={p.cx}
               y={height - 10}
               textAnchor="middle"
-              style={{
-                fill: hoveredIdx === i ? "var(--ink)" : "var(--ink-muted)",
-              }}
-              className="font-mono text-[11px] font-medium"
+              className={`font-mono text-[11px] tabular-nums ${
+                hoveredIdx === i
+                  ? "fill-[#151816] font-semibold"
+                  : "fill-[#575B56]"
+              }`}
             >
               {p.data.year}
             </text>
@@ -311,63 +275,42 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
           {activeData && activePoint && (
             <motion.div
               key={activeData.year}
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
+              exit={{ opacity: 0, y: 2 }}
               transition={{ duration: 0.14 }}
               style={{
                 left: `${Math.min(Math.max((activePoint.cx / width) * 100, 18), 82)}%`,
-                backgroundColor: "var(--bg-card)",
-                borderColor: "var(--border-card)",
-                boxShadow: "var(--shadow-card-hover)",
               }}
-              className="pointer-events-none absolute top-0 z-20 -translate-x-1/2 rounded-lg border px-3.5 py-2.5 text-[var(--ink)]"
+              className="pointer-events-none absolute top-0 z-20 -translate-x-1/2 border border-[#151816]/25 bg-[#FAF8F4] px-3.5 py-2.5 text-[#151816] shadow-md"
             >
-              <div className="mb-1 flex items-center justify-between gap-4 border-b border-[var(--border-card)] pb-1">
-                <span className="font-mono text-xs font-semibold">{activeData.year}</span>
-                <span
-                  style={{ color: "var(--chart-cite)" }}
-                  className="font-mono text-[11px] font-semibold"
-                >
+              <div className="mb-1 flex items-center justify-between gap-5 border-b border-[#D8D3C8] pb-1 font-mono text-[11px] tabular-nums">
+                <span className="font-semibold">{activeData.year}</span>
+                <span className="font-semibold text-[#144538]">
                   {activeData.citations} cites
                 </span>
               </div>
-              <div className="space-y-0.5 text-[11px] text-[var(--ink-body)]">
+              <div className="space-y-0.5 font-mono text-[10px] text-[#575B56] tabular-nums">
                 <div className="flex items-center justify-between gap-4">
                   <span className="flex items-center gap-1.5">
-                    <span
-                      style={{ backgroundColor: "var(--chart-journal)" }}
-                      className="h-2 w-2 rounded-xs"
-                    />
-                    Journals
+                    <span className="h-2 w-2 bg-[#144538]" />
+                    JRNL
                   </span>
-                  <span className="font-mono font-semibold text-[var(--ink)]">
-                    {activeData.journals}
-                  </span>
+                  <span className="font-semibold text-[#151816]">{activeData.journals}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="flex items-center gap-1.5">
-                    <span
-                      style={{ backgroundColor: "var(--chart-conf)" }}
-                      className="h-2 w-2 rounded-xs"
-                    />
-                    Conferences
+                    <span className="h-2 w-2 bg-[#4E6E63]" />
+                    CONF
                   </span>
-                  <span className="font-mono font-semibold text-[var(--ink)]">
-                    {activeData.conferences}
-                  </span>
+                  <span className="font-semibold text-[#151816]">{activeData.conferences}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="flex items-center gap-1.5">
-                    <span
-                      style={{ backgroundColor: "var(--chart-patent)" }}
-                      className="h-2 w-2 rounded-xs"
-                    />
-                    Patents
+                    <span className="h-2 w-2 bg-[#B45309]" />
+                    PTNT
                   </span>
-                  <span className="font-mono font-semibold text-[var(--ink)]">
-                    {activeData.patents}
-                  </span>
+                  <span className="font-semibold text-[#B45309]">{activeData.patents}</span>
                 </div>
               </div>
             </motion.div>
@@ -375,39 +318,27 @@ export function CitationChart({ compact = false }: { compact?: boolean }) {
         </AnimatePresence>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-card)] pt-3 text-xs text-[var(--ink-muted)]">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#D8D3C8] pt-3 font-mono text-[10px] tracking-[0.08em] text-[#575B56] uppercase">
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
-            <span
-              style={{ backgroundColor: "var(--chart-journal)" }}
-              className="h-2.5 w-2.5 rounded-xs"
-            />
+            <span className="h-2.5 w-2.5 bg-[#144538]" />
             Journals
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span
-              style={{ backgroundColor: "var(--chart-conf)" }}
-              className="h-2.5 w-2.5 rounded-xs"
-            />
+            <span className="h-2.5 w-2.5 bg-[#4E6E63]" />
             Conferences
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span
-              style={{ backgroundColor: "var(--chart-patent)" }}
-              className="h-2.5 w-2.5 rounded-xs"
-            />
+            <span className="h-2.5 w-2.5 bg-[#B45309]" />
             Patents
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span
-              style={{ backgroundColor: "var(--chart-cite)" }}
-              className="h-[2px] w-4 rounded-full"
-            />
+            <span className="h-[2px] w-4 bg-[#151816]" />
             Citations
           </span>
         </div>
-        <span className="font-mono text-[10px]">Hover year for details</span>
+        <span>Hover column to inspect</span>
       </div>
-    </motion.section>
+    </section>
   );
 }
