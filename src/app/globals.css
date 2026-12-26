@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-newsreader), "Newsreader", Georgia, serif;
+  --font-display: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Light Mode — Cool Studio Slate (low-glare, zero beige/yellow tint) */
+:root {
+  --bg-canvas: #F1F4F8;
+  --bg-card: #FAFBFD;
+  --bg-card-subtle: #EEF2F6;
+  --bg-sidebar: #E7ECF2;
+  --bg-tag: #E9EEF4;
+  --bg-input: #F4F7FA;
+  --border-card: #D8E0EA;
+  --border-sidebar: #CFD8E3;
+  --border-tag: #CBD5E1;
+  --ink: #0F172A;
+  --ink-body: #475569;
+  --ink-muted: #64748B;
+  --tag-ink: #1E293B;
+  --accent: #0F5E52;
+  --accent-hover: #0B4A41;
+  --accent-soft: #DCECE8;
+  --accent-ink: #FAFBFD;
+  --accent-text: #0F5E52;
+  --rust: #A16F1B;
+  --rust-soft: #F3EAD6;
+  --nav-dot: #D4A359;
+  --grid-line: rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -10px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover: 0 2px 6px rgba(15, 23, 42, 0.05), 0 12px 26px -12px rgba(15, 23, 42, 0.13);
+
+  /* Authoritative Academic Chart Palette (Light) */
+  --chart-journal: #0F6A5B;
+  --chart-conf: #64748B;
+  --chart-patent: #C2882B;
+  --chart-cite: #2563EB;
+  --chart-cite-fill: rgba(37, 99, 235, 0.14);
+}
+
+/* Dark Mode — Matte Charcoal (preserved cleanly) */
+html[data-theme="dark"] {
+  --bg-canvas: #141413;
+  --bg-card: #1C1C1A;
+  --bg-card-subtle: #22221F;
+  --bg-sidebar: #181816;
+  --bg-tag: #242421;
+  --bg-input: #171715;
+  --border-card: #2E2E2A;
+  --border-sidebar: #282824;
+  --border-tag: #383833;
+  --ink: #ECEAE3;
+  --ink-body: #B8B5AC;
+  --ink-muted: #8A877E;
+  --tag-ink: #DAD7CF;
+  --accent: #2A7B6F;
+  --accent-hover: #359183;
+  --accent-soft: #1E332F;
+  --accent-ink: #F4F2EC;
+  --accent-text: #7BC5B8;
+  --rust: #D4A359;
+  --rust-soft: #2E271C;
+  --nav-dot: #86EFAC;
+  --grid-line: rgba(236, 234, 227, 0.04);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px -10px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.6);
+
+  /* Authoritative Academic Chart Palette (Dark) */
+  --chart-journal: #2A7B6F;
+  --chart-conf: #64748B;
+  --chart-patent: #D4A359;
+  --chart-cite: #60A5FA;
+  --chart-cite-fill: rgba(96, 165, 250, 0.16);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+}
+
+/* Faint architectural hairline grid */
+.architectural-grid {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Low-glare grounded cards */
+.stone-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-card);
+  box-shadow: var(--shadow-card);
+}
+
+.stone-card-hover {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+.stone-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--accent);
+}
+
+/* Uniform monochrome outlined tags */
+.mono-tag {
+  background-color: var(--bg-tag);
+  color: var(--tag-ink);
+  border: 1px solid var(--border-tag);
+}
+
+/* Refined thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-sidebar);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--ink);
+}
