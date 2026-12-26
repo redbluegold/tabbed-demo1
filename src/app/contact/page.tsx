@@ -60,7 +60,7 @@ export default function ContactPage() {
         </div>
         <MaskedHeading
           as="h1"
-          className="font-serif text-4xl font-medium tracking-tight text-[var(--ink)]"
+          className="page-title font-serif font-medium tracking-tight text-[var(--ink)]"
         >
           Department Lab &amp; Contact
         </MaskedHeading>
@@ -301,7 +301,7 @@ export default function ContactPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g., Aarav Kulkarni"
-                      className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
                     />
                   </div>
                   <div>
@@ -315,7 +315,7 @@ export default function ContactPage() {
                       id="inquiry-role"
                       value={role}
                       onChange={(e) => setRole(e.target.value as InquiryRole)}
-                      className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-base text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
                     >
                       <option value="Student">Student</option>
                       <option value="Researcher">Researcher</option>
@@ -355,7 +355,7 @@ export default function ContactPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Share a brief summary of your academic question, project idea, or collaboration proposal..."
-                    className="w-full resize-y rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full resize-y rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3.5 py-2.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
                   />
                 </div>
 
@@ -363,14 +363,14 @@ export default function ContactPage() {
                   <span className="text-[11px] text-[var(--ink-muted)]">
                     Typical response time: 2 working days
                   </span>
-                  <MagneticButton>
+                  <MagneticButton className="w-full sm:w-auto">
                     <button
                       type="submit"
                       style={{
                         backgroundColor: "var(--accent)",
                         color: "var(--accent-ink)",
                       }}
-                      className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 active:scale-[0.98]"
+                      className="tap-target inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 active:scale-[0.98] sm:w-auto"
                     >
                       <Send className="h-4 w-4" />
                       Submit Inquiry

@@ -9,6 +9,7 @@
 
 /* Light Mode — Cool Studio Slate (low-glare, zero beige/yellow tint) */
 :root {
+  --nav-h: 3.5rem;
   --bg-canvas: #F1F4F8;
   --bg-card: #FAFBFD;
   --bg-card-subtle: #EEF2F6;
@@ -84,13 +85,14 @@ html[data-theme="dark"] {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 200ms ease, color 200ms ease;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--ink);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -116,10 +118,12 @@ html[data-theme="dark"] {
     border-color 200ms ease;
 }
 
-.stone-card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card-hover);
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .stone-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--accent);
+  }
 }
 
 /* Uniform monochrome outlined tags */
@@ -127,6 +131,91 @@ html[data-theme="dark"] {
   background-color: var(--bg-tag);
   color: var(--tag-ink);
   border: 1px solid var(--border-tag);
+}
+
+/* Fluid editorial display type */
+.hero-title {
+  font-size: clamp(1.85rem, 3.6vw, 3rem);
+  line-height: 1.08;
+}
+
+.page-title {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  line-height: 1.12;
+}
+
+/* Compact Laptop (1280x720, 1366x768) vertical tightening so hero fits inside 100svh - nav */
+html[data-device="laptop"] .hero-section-grid {
+  padding: 1.5rem 2rem;
+  gap: 2rem;
+}
+
+html[data-device="laptop"] .hero-portrait-wrap {
+  max-height: 290px;
+}
+
+html[data-device="laptop"] .hero-title {
+  font-size: clamp(1.9rem, 2.9vw, 2.45rem);
+}
+
+html[data-device="laptop"] .hero-message-strip {
+  padding: 1.25rem 2rem;
+}
+
+html[data-device="laptop"] .workspace-inner {
+  padding-top: 1.25rem;
+  padding-bottom: 2.5rem;
+}
+
+/* Touch / Mobile native scroll-snap tracks */
+.snap-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 0.75rem;
+  padding-bottom: 0.25rem;
+}
+
+.snap-track::-webkit-scrollbar {
+  display: none;
+}
+
+.snap-card {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* Mobile form safety: 16px minimum prevents iOS auto-zoom, 48px tap targets */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+html[data-device="mobile"] .tap-target {
+  min-height: 48px;
+}
+
+@media (max-width: 767px) {
+  .tap-target {
+    min-height: 48px;
+  }
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Refined thin scrollbars */

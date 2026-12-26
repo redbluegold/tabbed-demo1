@@ -82,7 +82,7 @@ export default function ResearchPage() {
           </div>
           <MaskedHeading
             as="h1"
-            className="font-serif text-4xl font-medium tracking-tight text-[var(--ink)]"
+            className="page-title font-serif font-medium tracking-tight text-[var(--ink)]"
           >
             Research &amp; Publications
           </MaskedHeading>
@@ -114,7 +114,7 @@ export default function ResearchPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by title, journal, co-author, or DOI..."
               aria-label="Search publications"
-              className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] py-2.5 pr-9 pl-10 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] py-2.5 pr-9 pl-10 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
             />
             {query && (
               <button
@@ -137,7 +137,7 @@ export default function ResearchPage() {
               id="year-filter"
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3 py-2.5 font-mono text-xs font-medium text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-card)] bg-[var(--bg-input)] px-3 py-2.5 font-mono text-base font-medium text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:w-auto sm:text-xs"
             >
               {years.map((year) => (
                 <option key={year} value={year}>
@@ -246,7 +246,7 @@ export default function ResearchPage() {
                     <button
                       type="button"
                       onClick={() => handleCopyCitation(pub.id, pub.citation)}
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors active:scale-[0.97] ${
+                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors active:scale-[0.97] sm:min-h-0 ${
                         isCopied
                           ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
                           : "border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-body)] hover:border-[var(--accent)] hover:text-[var(--ink)]"

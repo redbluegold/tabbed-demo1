@@ -44,7 +44,7 @@ export default function AcademicsPage() {
           </div>
           <MaskedHeading
             as="h1"
-            className="font-serif text-4xl font-medium tracking-tight text-[var(--ink)]"
+            className="page-title font-serif font-medium tracking-tight text-[var(--ink)]"
           >
             Academics &amp; Mentorship
           </MaskedHeading>
@@ -74,7 +74,7 @@ export default function AcademicsPage() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium transition-colors active:scale-[0.98] ${
+                className={`tap-target relative inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium transition-colors active:scale-[0.98] sm:min-h-0 ${
                   active
                     ? "text-[var(--accent-ink)]"
                     : "text-[var(--ink-body)] hover:text-[var(--ink)]"
@@ -353,9 +353,9 @@ export default function AcademicsPage() {
                     {selectedCourse.modules.map((mod) => (
                       <div
                         key={mod.unit}
-                        className="flex items-center justify-between gap-4 px-4 py-2.5 text-sm"
+                        className="flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-2.5"
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
                           <span className="font-mono text-[11px] font-semibold text-[var(--accent-text)]">
                             {mod.unit}
                           </span>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Newsreader, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
+import { DeviceProvider } from "@/components/DeviceProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ReadingProgress } from "@/components/ReadingProgress";
 
@@ -45,10 +46,12 @@ export default function RootLayout({
       className={`${newsreader.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body suppressHydrationWarning className="font-sans antialiased">
-        <SmoothScroll>
-          <ReadingProgress />
-          <AppShell>{children}</AppShell>
-        </SmoothScroll>
+        <DeviceProvider>
+          <SmoothScroll>
+            <ReadingProgress />
+            <AppShell>{children}</AppShell>
+          </SmoothScroll>
+        </DeviceProvider>
       </body>
     </html>
   );

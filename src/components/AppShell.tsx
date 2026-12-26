@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, MotionConfig } from "motion/react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
   LayoutGrid,
   BookOpen,
@@ -16,6 +16,8 @@ import {
   PanelLeftOpen,
   Sun,
   Moon,
+  Menu,
+  X,
 } from "lucide-react";
 import { FACULTY_PROFILE } from "@/data/faculty";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -57,9 +59,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [commandOpen, setCommandOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
-  // Hydration-safe theme & keyboard shortcuts (Ctrl+K / Cmd+K, Ctrl+B / Cmd+B)
+  // Hydration-safe theme & keyboard shortcuts (Ctrl+K / Cmd+K, Ctrl+B / Cmd+B, Escape for drawer)
   useEffect(() => {
     const saved = window.localStorage.getItem("hod-theme");
     if (saved === "dark") {
@@ -76,11 +79,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
         e.preventDefault();
         setSidebarOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setDrawerOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
 
   const toggleTheme = () => {
     const next = theme === "light" ? "dark" : "light";
@@ -102,8 +112,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Clean Flex Shell — Sidebar physically pushes main content (zero overlap) */}
-      <div className="architectural-grid relative flex min-h-screen w-full overflow-x-clip text-[var(--ink)]">
+      {/* Clean Flex Shell using 100svh — Sidebar physically pushes main content */}
+      <div className="architectural-grid relative flex min-h-[100svh] w-full overflow-x-clip text-[var(--ink)]">
         {/* Desktop Sticky Collapsible Sidebar (animates width 256px <-> 0px) */}
         <motion.aside
           aria-label="Primary navigation"
@@ -117,11 +127,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             backgroundColor: "var(--bg-sidebar)",
             borderColor: sidebarOpen ? "var(--border-sidebar)" : "transparent",
           }}
-          className="sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r lg:flex lg:flex-col"
+          className="sticky top-0 hidden h-[100svh] shrink-0 overflow-hidden border-r lg:flex lg:flex-col"
         >
-          {/* Fixed-width inner column prevents content squishing during width transition */}
           <div className="flex h-full w-[256px] flex-col">
-            {/* Compact Sidebar Header with Collapse Toggle */}
             <div
               style={{ borderColor: "var(--border-sidebar)" }}
               className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-4"
@@ -151,7 +159,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
-            {/* Clean Navigation Links */}
             <nav className="flex-1 space-y-1 px-3 py-5">
               <div className="mb-2.5 px-3 font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--ink-muted)] uppercase">
                 Index
@@ -191,7 +198,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               })}
             </nav>
 
-            {/* Sidebar Footer with extra bottom breathing room (pb-6) */}
             <div
               style={{ borderColor: "var(--border-sidebar)" }}
               className="flex shrink-0 items-center justify-between border-t px-5 pt-4 pb-6"
@@ -221,41 +227,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </motion.aside>
 
-        {/* Right Main Column (flex-1 min-w-0 so nothing is ever cut off) */}
-        <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-          {/* Mobile & Tablet Compact Top Header (< lg) */}
+        {/* Right Main Column */}
+        <div className="flex min-h-[100svh] min-w-0 flex-1 flex-col">
+          {/* Mobile & Tablet Compact Top Header (< lg) with 44x44px Accessible Menu Toggle */}
           <header
             style={{
               backgroundColor: "var(--bg-sidebar)",
               borderColor: "var(--border-sidebar)",
             }}
-            className="sticky top-0 z-30 flex h-14 items-center justify-between border-b px-4 lg:hidden"
+            className="sticky top-0 z-30 flex h-14 items-center justify-between border-b px-3 sm:px-4 lg:hidden"
           >
-            <Link href="/" className="flex min-w-0 items-center gap-2.5">
-              <span
-                style={{
-                  backgroundColor: "var(--accent)",
-                  color: "var(--accent-ink)",
-                }}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-semibold"
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={drawerOpen}
+                aria-controls="mobile-nav-drawer"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink)] transition-colors active:scale-[0.96]"
               >
-                MD
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-semibold text-[var(--ink)]">
-                  {FACULTY_PROFILE.name}
+                <Menu className="h-5 w-5" />
+              </button>
+              <Link href="/" className="flex min-w-0 items-center gap-2">
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold leading-tight text-[var(--ink)]">
+                    {FACULTY_PROFILE.name}
+                  </div>
+                  <div className="truncate font-mono text-[10px] text-[var(--ink-muted)]">
+                    HOD · AI &amp; Data Science
+                  </div>
                 </div>
-                <div className="truncate font-mono text-[10px] text-[var(--ink-muted)]">
-                  HOD · AI &amp; Data Science
-                </div>
-              </div>
-            </Link>
+              </Link>
+            </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={toggleTheme}
                 aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-body)] transition-colors hover:text-[var(--ink)]"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-body)] transition-colors active:scale-[0.96]"
               >
                 {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
               </button>
@@ -263,7 +272,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setCommandOpen(true)}
                 aria-label="Open command search"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-body)] transition-colors hover:text-[var(--ink)]"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-body)] transition-colors active:scale-[0.96]"
               >
                 <Search className="h-4 w-4" />
               </button>
@@ -335,8 +344,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Main Content Workspace */}
-          <main className="w-full min-w-0 flex-1 pb-28 lg:pb-16">
-            <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+          <main className="w-full min-w-0 flex-1 pb-24 lg:pb-16">
+            <div className="workspace-inner mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-8 lg:px-10 lg:py-9">
               <motion.div
                 key={pathname}
                 initial={{ opacity: 0, y: 8 }}
@@ -349,50 +358,148 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
 
-        {/* Mobile & Tablet Floating Bottom Navigation Dock (< lg) */}
-        <nav
-          aria-label="Mobile navigation"
-          className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 lg:hidden"
-        >
-          <div
-            style={{
-              backgroundColor: "var(--bg-sidebar)",
-              borderColor: "var(--border-sidebar)",
-              boxShadow: "0 10px 28px -10px rgba(0,0,0,0.22)",
-            }}
-            className="grid w-full max-w-md grid-cols-4 gap-1 rounded-xl border p-1.5"
-          >
-            {NAV_ITEMS.map((item) => {
-              const active = isActive(item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] font-medium transition-colors active:scale-[0.97] ${
-                    active
-                      ? "text-[var(--accent-ink)]"
-                      : "text-[var(--ink-body)] hover:text-[var(--ink)]"
-                  }`}
+        {/* Full-Height Mobile/Tablet Slide-Over Navigation Drawer */}
+        <AnimatePresence>
+          {drawerOpen && (
+            <div className="fixed inset-0 z-50 lg:hidden">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setDrawerOpen(false)}
+                className="fixed inset-0 bg-[#0F172A]/45 backdrop-blur-xs"
+              />
+              <motion.aside
+                id="mobile-nav-drawer"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Mobile navigation menu"
+                initial={{ x: "-100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "-100%" }}
+                transition={{ type: "spring", stiffness: 360, damping: 36 }}
+                style={{
+                  backgroundColor: "var(--bg-sidebar)",
+                  borderColor: "var(--border-sidebar)",
+                }}
+                className="fixed inset-y-0 left-0 flex h-[100dvh] w-[82vw] max-w-[300px] flex-col border-r shadow-2xl"
+              >
+                <div
+                  style={{ borderColor: "var(--border-sidebar)" }}
+                  className="flex h-16 items-center justify-between border-b px-4"
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="mobile-dock-active"
-                      transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                      style={{ backgroundColor: "var(--accent)" }}
-                      className="absolute inset-0 rounded-lg"
-                    />
-                  )}
-                  <Icon className="relative z-10 h-4 w-4 shrink-0" />
-                  <span className="relative z-10 leading-none">
-                    {item.shortLabel}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      style={{
+                        backgroundColor: "var(--accent)",
+                        color: "var(--accent-ink)",
+                      }}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-mono text-xs font-semibold"
+                    >
+                      MD
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-[var(--ink)]">
+                        {FACULTY_PROFILE.name}
+                      </div>
+                      <div className="truncate font-mono text-[10px] text-[var(--ink-muted)]">
+                        Dept. of AI &amp; DS
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(false)}
+                    aria-label="Close navigation menu"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink)]"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+
+                <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5">
+                  <div className="mb-2 px-3 font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+                    Directory
+                  </div>
+                  {NAV_ITEMS.map((item) => {
+                    const active = isActive(item.href);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setDrawerOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        style={
+                          active
+                            ? {
+                                backgroundColor: "var(--accent)",
+                                color: "var(--accent-ink)",
+                              }
+                            : undefined
+                        }
+                        className={`flex min-h-[48px] items-center gap-3 rounded-lg px-3.5 text-sm font-medium transition-colors ${
+                          active
+                            ? ""
+                            : "text-[var(--ink-body)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--ink)]"
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span>{item.label}</span>
+                        {active && (
+                          <span
+                            style={{ backgroundColor: "var(--nav-dot)" }}
+                            className="ml-auto h-1.5 w-1.5 rounded-full"
+                          />
+                        )}
+                      </Link>
+                    );
+                  })}
+
+                  <div className="pt-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDrawerOpen(false);
+                        setCommandOpen(true);
+                      }}
+                      className="flex min-h-[48px] w-full items-center gap-3 rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] px-3.5 text-sm font-medium text-[var(--ink-body)]"
+                    >
+                      <Search className="h-4 w-4 text-[var(--ink-muted)]" />
+                      <span>Search archive...</span>
+                    </button>
+                  </div>
+                </nav>
+
+                <div
+                  style={{ borderColor: "var(--border-sidebar)" }}
+                  className="border-t px-4 py-5"
+                >
+                  <div className="mb-2 font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
+                    Academic Profiles
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {SOCIAL_LINKS.map((social) => {
+                      const Icon = social.icon;
+                      return (
+                        <a
+                          key={social.label}
+                          href={social.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={social.label}
+                          className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-body)]"
+                        >
+                          <Icon className="h-4 w-4" />
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              </motion.aside>
+            </div>
+          )}
+        </AnimatePresence>
 
         {/* Single Global Command Palette Modal */}
         <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
